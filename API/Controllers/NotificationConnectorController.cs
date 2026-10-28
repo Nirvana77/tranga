@@ -135,8 +135,8 @@ public class NotificationConnectorController(NotificationsContext context) : Con
             Name = createNtfyConnectorRecord.Name,
             Url = $"{createNtfyConnectorRecord.Url}?auth={auth}",
             HttpMethod = "POST",
-            Body = $"{{\"message\": \"%text\", \"title\": \"%title\", \"Priority\": {createNtfyConnectorRecord.Priority} \"Topic\": \"{createNtfyConnectorRecord.Topic}\"}}",
-            Headers = new () {{"Authorization", auth}}
+            Body = $"{{\"message\": \"%text\", \"title\": \"%title\", \"priority\": {createNtfyConnectorRecord.Priority}, \"topic\": \"{createNtfyConnectorRecord.Topic}\"}}",
+            Headers = new () {{"Authorization", authHeader}}
         };
         return await CreateConnector(ntfyConnector);
     }
