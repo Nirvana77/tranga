@@ -1,5 +1,7 @@
-name: Merge main into develop
+name: Rebase develop onto main
 
+# develop is always main plus our own commits on top: when main moves, our commits are
+# replayed onto it (rebase) and develop is force-pushed. No merge commits.
 # main mirrors upstream C9Glax/tranga untouched, so this workflow cannot live on main.
 # workflow_run and schedule are read from the default branch (develop): every push to main
 # runs upstream's "Unit Tests" workflow, whose completion triggers this one.
@@ -20,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  merge:
+  rebase:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout develop
@@ -32,18 +34,19 @@ jobs:
           # A PAT with Contents + Workflows write stored as SYNC_TOKEN avoids that.
           token: ${{ secrets.SYNC_TOKEN || github.token }}
 
-      - name: Merge main
+      - name: Rebase onto main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           if git merge-base --is-ancestor origin/main HEAD; then
-            echo "develop already contains main."
+            echo "develop is already on top of main."
             exit 0
           fi
-          if ! git merge --no-edit origin/main; then
-            git merge --abort
-            echo "::error::Merge conflict between main and develop. Merge main into develop manually."
+          before=$(git rev-parse HEAD)
+          if ! git rebase origin/main; then
+            git rebase --abort
+            echo "::error::Conflict replaying develop's commits onto main. Rebase develop onto main by hand."
             exit 1
           fi
-          git push origin develop
+          git push --force-with-lease=develop:$before origin develop
