@@ -48,6 +48,7 @@ Nothing is rebuilt automatically. Run `k8s/Tranga/build.sh` to deploy `develop`.
 | Searches took minutes while chapters downloaded. Each result queues a cover download, and queuing blocked the request for 20 s whenever all worker slots were busy. | Queued workers wait in the background. Measured: MangaDex search for "The Reaper" went from 308 s to 5 s. |
 | A worker that threw before starting kept its slot forever. | The scheduler frees it. |
 | Upstream's `.gitignore` rule `Manga/` also ignored `API/Migrations/Manga/`. | Anchored as `/Manga/`. |
+| ImageSharp 4 (upstream since 2026-12-13) won't build without a paid or applied-for Six Labors license file. | Pinned to ImageSharp 3.1.12 in `API/API.csproj`, which needs none. Drop this commit to go back to 4.x once there is a license (`Tranga/build.sh` in the k8s repo already passes one from `~/.config/tranga/sixlabors.lic`). |
 
 ## Known behaviour (unchanged from upstream)
 
